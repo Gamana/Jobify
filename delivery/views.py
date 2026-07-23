@@ -1,5 +1,6 @@
 from django.shortcuts import render, get_object_or_404
 from django.http import HttpResponse
+from django.shortcuts import redirect
 
 from .models import Customer, Restaurant, Item, Cart
 
@@ -178,11 +179,16 @@ def checkout(request, username):
 
     if total_price == 0:
         return render(request, 'delivery/checkout.html', {
+            'username': username,
+            'cart_items': cart_items,
+            'total_price': total_price,
             'error': 'Your cart is empty!',
         })
 
     # Initialize Razorpay client
     client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
+    # Avoid failing through system proxy env vars in local dev.
+    client.session.trust_env = False
 
     # Create Razorpay order
     order_data = {
@@ -190,7 +196,17 @@ def checkout(request, username):
         'currency': 'INR',
         'payment_capture': '1',  # Automatically capture payment
     }
-    order = client.order.create(data=order_data)
+    try:
+        order = client.order.create(data=order_data)
+    except Exception as exc:
+        return render(request, 'delivery/checkout.html', {
+            'username': username,
+            'cart_items': cart_items,
+            'total_price': total_price,
+            'error': f'Razorpay order creation failed: {str(exc)}',
+        })
+
+    request.session['razorpay_order_id'] = order['id']
 
     # Pass the order details to the frontend
     return render(request, 'delivery/checkout.html', {
@@ -199,8 +215,58 @@ def checkout(request, username):
         'total_price': total_price,
         'razorpay_key_id': settings.RAZORPAY_KEY_ID,
         'order_id': order['id'],  # Razorpay order ID
-        'amount': total_price,
+        'amount_paise': order_data['amount'],
     })
+
+def verify_payment(request, username):
+    if request.method != 'POST':
+        return HttpResponse("Method not allowed", status=405)
+
+    customer = get_object_or_404(Customer, username=username)
+    cart = Cart.objects.filter(customer=customer).first()
+    cart_items = cart.items.all() if cart else []
+    total_price = cart.total_price() if cart else 0
+
+    razorpay_payment_id = request.POST.get('razorpay_payment_id')
+    razorpay_order_id = request.POST.get('razorpay_order_id')
+    razorpay_signature = request.POST.get('razorpay_signature')
+    expected_order_id = request.session.get('razorpay_order_id')
+
+    if not (razorpay_payment_id and razorpay_order_id and razorpay_signature):
+        return render(request, 'delivery/checkout.html', {
+            'username': username,
+            'cart_items': cart_items,
+            'total_price': total_price,
+            'error': 'Missing payment details. Please try again.',
+        })
+
+    if expected_order_id and razorpay_order_id != expected_order_id:
+        return render(request, 'delivery/checkout.html', {
+            'username': username,
+            'cart_items': cart_items,
+            'total_price': total_price,
+            'error': 'Order validation failed. Please retry checkout.',
+        })
+
+    client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
+    client.session.trust_env = False
+
+    try:
+        client.utility.verify_payment_signature({
+            'razorpay_order_id': razorpay_order_id,
+            'razorpay_payment_id': razorpay_payment_id,
+            'razorpay_signature': razorpay_signature,
+        })
+    except Exception:
+        return render(request, 'delivery/checkout.html', {
+            'username': username,
+            'cart_items': cart_items,
+            'total_price': total_price,
+            'error': 'Payment verification failed. Please do not retry if amount is debited.',
+        })
+
+    request.session.pop('razorpay_order_id', None)
+    return redirect(f'/orders/{username}/?payment=success')
 
 
 # Orders Page
@@ -209,16 +275,19 @@ def orders(request, username):
     cart = Cart.objects.filter(customer=customer).first()
 
     # Fetch cart items and total price before clearing the cart
-    cart_items = cart.items.all() if cart else []
+    cart_items = list(cart.items.all()) if cart else []
     total_price = cart.total_price() if cart else 0
 
     # Clear the cart after fetching its details
     if cart:
         cart.items.clear()
 
+    payment_success = request.GET.get('payment') == 'success'
+
     return render(request, 'delivery/orders.html', {
         'username': username,
         'customer': customer,
         'cart_items': cart_items,
         'total_price': total_price,
+        'payment_success': payment_success,
     })
