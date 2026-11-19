@@ -1,11 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Authentication Failed | Jobify</title>
+    <link rel="stylesheet" href="{% static 'delivery/site-theme.css' %}">
 </head>
 <body>
-    <h3>login failed!</h3>
+    <div style="max-width: 520px; margin: 60px auto; padding: 30px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border-soft); box-shadow: 0 8px 24px rgba(15,23,42,0.12);">
+        <h3 style="color: #dc2626;">Sign In Failed</h3>
+        <p>Invalid username or password. Please verify your credentials and try again.</p>
+
+        <div style="margin-top: 24px;">
+            <a href="{% url 'open_signin' %}">TRY AGAIN</a>
+            <a href="{% url 'open_signup' %}">CREATE ACCOUNT</a>
+        </div>
+    </div>
 </body>
 </html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post Job Notification | Jobify</title>
+    <link rel="stylesheet" href="{% static 'delivery/site-theme.css' %}">
+</head>
+<body>
+    <h2>Post New Job Notification</h2>
+    <p>Fill in all details to publish a new job opportunity for candidates</p>
+
+    <form action="{% url 'add_job' %}" method="post">
+        {% csrf_token %}
+
+        <div class="form-grid">
+            <div>
+                <label for="job_title">Job Title *</label>
+                <input type="text" id="job_title" name="job_title" placeholder="e.g. Senior Python Developer" required>
+            </div>
+
+            <div>
+                <label for="company_name">Company Name *</label>
+                <input type="text" id="company_name" name="company_name" placeholder="e.g. Infosys, Wipro, TCS" required>
+            </div>
+
+            <div>
+                <label for="job_role">Job Role *</label>
+                <input type="text" id="job_role" name="job_role" placeholder="e.g. Backend Developer / Cloud Engineer" required>
+            </div>
+
+            <div>
+                <label for="employment_type">Employment Type *</label>
+                <select id="employment_type" name="employment_type" required>
+                    <option value="Full-Time" selected>Full-Time</option>
+                    <option value="Part-Time">Part-Time</option>
+                    <option value="Internship">Internship</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="experience_required">Experience Required *</label>
+                <input type="text" id="experience_required" name="experience_required" placeholder="e.g. 0-2 years, Fresher, 3+ years" required>
+            </div>
+
+            <div>
+                <label for="job_location">Job Location *</label>
+                <input type="text" id="job_location" name="job_location" placeholder="e.g. Bangalore, Remote, Hyderabad" required>
+            </div>
+
+            <div>
+                <label for="salary_package">Salary / Package *</label>
+                <input type="text" id="salary_package" name="salary_package" placeholder="e.g. ₹8,00,000 - ₹12,00,000 / year" required>
+            </div>
+
+            <div>
+                <label for="number_of_openings">Number of Openings *</label>
+                <input type="number" id="number_of_openings" name="number_of_openings" min="1" value="1" required>
+            </div>
+
+            <div>
+                <label for="application_deadline">Application Deadline *</label>
+                <input type="date" id="application_deadline" name="application_deadline" required>
+            </div>
+
+            <div>
+                <label for="job_status">Job Status *</label>
+                <select id="job_status" name="job_status" required>
+                    <option value="Active" selected>Active</option>
+                    <option value="Closed">Closed</option>
+                </select>
+            </div>
+
+            <div class="form-group-full">
+                <label for="required_skills">Required Skills *</label>
+                <input type="text" id="required_skills" name="required_skills" placeholder="e.g. Python, Django, REST APIs, SQL, Docker" required>
+            </div>
+
+            <div class="form-group-full">
+                <label for="apply_link">Apply Link *</label>
+                <input type="url" id="apply_link" name="apply_link" placeholder="https://careers.company.com/apply" required>
+            </div>
+
+            <div class="form-group-full">
+                <label for="company_logo">Company Logo / Banner URL</label>
+                <input type="url" id="company_logo" name="company_logo" placeholder="https://example.com/logo.png" value="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=400&q=80">
+            </div>
+
+            <div class="form-group-full">
+                <label for="job_description">Job Description *</label>
+                <textarea id="job_description" name="job_description" rows="4" placeholder="Detail the responsibilities, qualifications, and day-to-day duties..." required></textarea>
+            </div>
+        </div>
+
+        <button type="submit" style="width: 100%; margin-top: 10px;">Post Job Notification</button>
+    </form>
+
+    <div style="margin-top: 20px;">
+        <a href="{% url 'admin_home' %}">Back to Admin Dashboard</a>
+        <a href="{% url 'show_jobs' %}">Manage Posted Jobs</a>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Job Notifications | Jobify</title>
+    <link rel="stylesheet" href="{% static 'delivery/site-theme.css' %}">
+</head>
+<body>
+    <h2>Manage Posted Job Notifications</h2>
+    <p>Admin panel to view, update, delete, and inspect all posted job notifications</p>
+
+    <div style="margin-bottom: 20px;">
+        <a href="{% url 'open_add_job' %}">POST NEW JOB</a>
+        <a href="{% url 'admin_home' %}">ADMIN DASHBOARD</a>
+        <a href="{% url 'signout' %}" style="background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%); border-color: #b91c1c;">LOG OUT</a>
+    </div>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Job Title & Company</th>
+                <th>Logo</th>
+                <th>Role & Skills</th>
+                <th>Location & Type</th>
+                <th>Experience & Openings</th>
+                <th>Salary Package</th>
+                <th>Deadline & Status</th>
+                <th>Operations</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for job in jobList %}
+                <tr>
+                    <td>
+                        <strong>{{ job.job_title }}</strong><br>
+                        <span style="color: var(--brand); font-weight: 600;">{{ job.company_name }}</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <img src="{{ job.company_logo }}" class="logo-thumb" alt="{{ job.company_name }} logo">
+                    </td>
+                    <td>
+                        <strong>{{ job.job_role }}</strong><br>
+                        <small style="color: var(--text-muted);">Skills: {{ job.required_skills|truncatechars:45 }}</small>
+                    </td>
+                    <td>
+                        {{ job.job_location }}<br>
+                        <span class="badge {% if job.employment_type == 'Full-Time' %}badge-fulltime{% elif job.employment_type == 'Internship' %}badge-internship{% else %}badge-parttime{% endif %}">
+                            {{ job.employment_type }}
+                        </span>
+                    </td>
+                    <td>
+                        {{ job.experience_required }}<br>
+                        <small>{{ job.number_of_openings }} opening{{ job.number_of_openings|pluralize }}</small>
+                    </td>
+                    <td>
+                        <strong>{{ job.salary_package }}</strong>
+                    </td>
+                    <td>
+                        <small>{{ job.application_deadline|default:"Ongoing" }}</small><br>
+                        <span class="badge {% if job.job_status == 'Active' %}badge-active{% else %}badge-closed{% endif %}">
+                            {{ job.job_status }}
+                        </span>
+                    </td>
+                    <td style="white-space: nowrap;">
+                        <a href="{% url 'open_update_job' job.id %}" class="btn" style="padding: 6px 12px; font-size: 13px; margin: 2px;">
+                            Update Job
+                        </a>
+                        <br>
+                        <a href="{% url 'delete_job' job.id %}" class="btn btn-danger" style="padding: 6px 12px; font-size: 13px; margin: 2px;" onclick="return confirm('Are you sure you want to delete this job notification?');">
+                            Delete Job
+                        </a>
+                        <br>
+                        <a href="{% url 'open_manage_openings' job.id %}" class="btn" style="padding: 6px 12px; font-size: 13px; margin: 2px; background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%); border-color: #4338ca;">
+                            View / Manage
+                        </a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 30px;">
+                        No job notifications posted yet. <a href="{% url 'open_add_job' %}">Post the first job!</a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
+

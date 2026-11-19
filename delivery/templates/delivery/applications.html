@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application History | Jobify</title>
+    <link rel="stylesheet" href="{% static 'delivery/site-theme.css' %}">
+</head>
+<body>
+    <div class="nav-bar">
+        <div>
+            <h3 style="margin: 0; text-align: left;">Application History</h3>
+            <small style="color: var(--text-muted);">
+                {% if is_admin_view %}
+                Admin Portal - All Candidate Applications
+                {% else %}
+                Candidate: {{ username }}
+                {% endif %}
+            </small>
+        </div>
+        <div class="nav-links">
+            {% if is_admin_view %}
+                <a href="{% url 'admin_home' %}" class="btn-nav">ADMIN DASHBOARD</a>
+                <a href="{% url 'show_jobs' %}" class="btn-nav">MANAGE JOBS</a>
+            {% else %}
+                <a href="{% url 'job_seeker_home' username %}" class="btn-nav">JOB LISTINGS</a>
+                <a href="{% url 'saved_jobs' username %}" class="btn-nav">SAVED JOBS</a>
+            {% endif %}
+            <a href="{% url 'signout' %}" class="btn-nav" style="background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%); border-color: #b91c1c;">LOG OUT</a>
+        </div>
+    </div>
+
+    {% if payment_success %}
+    <div style="max-width: 800px; margin: 16px auto; padding: 16px; background: #dcfce7; border: 1px solid #86efac; border-radius: 10px; color: #166534; font-weight: 700;">
+        Application submitted successfully! Your details have been delivered to the hiring team.
+    </div>
+    {% endif %}
+
+    <h2>
+        {% if is_admin_view %}
+        All Received Job Applications ({{ applications|length }})
+        {% else %}
+        Your Submitted Job Applications ({{ applications|length }})
+        {% endif %}
+    </h2>
+
+    <table border="1">
+        <thead>
+            <tr>
+                {% if is_admin_view %}
+                <th>Applicant</th>
+                <th>Candidate Details</th>
+                {% endif %}
+                <th>Job Title & Company</th>
+                <th>Role & Location</th>
+                <th>Applied Date</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr>
+                {% if is_admin_view %}
+                <td>
+                    <strong>{{ app.applicant_name|default:app.user.username }}</strong>
+                </td>
+                <td>
+                    <small>Email: {{ app.applicant_email|default:app.user.email }}</small><br>
+                    <small>Mobile: {{ app.applicant_mobile|default:app.user.mobile }}</small><br>
+                    <small>Location: {{ app.applicant_address|default:app.user.address }}</small>
+                </td>
+                {% endif %}
+                <td>
+                    <strong>{{ app.job.job_title }}</strong><br>
+                    <span style="color: var(--brand); font-weight: 600;">{{ app.job.company_name }}</span>
+                </td>
+                <td>
+                    <strong>{{ app.job.job_role }}</strong><br>
+                    <small>{{ app.job.job_location }}</small>
+                </td>
+                <td>
+                    {{ app.applied_at|date:"M d, Y, h:i A" }}
+                </td>
+                <td>
+                    <span class="badge {% if app.status == 'Shortlisted' %}badge-active{% elif app.status == 'Submitted' %}badge-fulltime{% else %}badge-parttime{% endif %}">
+                        {{ app.status }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{% url 'job_details' app.job.id username %}" class="btn" style="padding: 6px 12px; font-size: 13px;">
+                        View Job
+                    </a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="{% if is_admin_view %}7{% else %}5{% endif %}" style="text-align: center; padding: 30px;">
+                    {% if is_admin_view %}
+                    No applications received yet.
+                    {% else %}
+                    You have not submitted any job applications yet. <a href="{% url 'job_seeker_home' username %}">Browse and apply for jobs!</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top: 24px;">
+        {% if is_admin_view %}
+        <a href="{% url 'admin_home' %}" class="btn-nav">Back to Admin Dashboard</a>
+        {% else %}
+        <a href="{% url 'job_seeker_home' username %}" class="btn-nav">Back to Job Listings</a>
+        {% endif %}
+    </div>
+</body>
+</html>
+

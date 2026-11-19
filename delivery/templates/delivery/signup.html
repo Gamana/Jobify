@@ -1,31 +1,50 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    
-    <title>Sign UP</title>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | Jobify</title>
+    <link rel="stylesheet" href="{% static 'delivery/site-theme.css' %}">
 </head>
 <body>
-    <h3>SIGN UP below:</h3>
+    <h2>Register for Jobify</h2>
+    <p>Create your account as a Job Seeker or Admin / Recruiter</p>
+
+    {% if error %}
+    <p style="color: #dc2626; font-weight: 700;">{{ error }}</p>
+    {% endif %}
 
     <form action="{% url 'signup' %}" method="post">
         {% csrf_token %}
-        <label>Username </label>
-        <input type="text" name="username">
-        <br><br>
-        <label>Password </label>
-        <input type="password" name="password">
-        <br><br>
-        <label>Email </label>
-        <input type="email" name="email">
-        <br><br>
-        <label>Mobile </label>
-        <input type="text" name="mobile">
-        <br><br>
-        <label>Address </label>
-        <textarea name="address"></textarea>
-        <br><br>
-        <button type="submit">SIGN UP</button>
+
+        <label for="role">Register As:</label>
+        <select name="role" id="role" required>
+            <option value="job_seeker" selected>Job Seeker / Candidate</option>
+            <option value="admin">Admin / Recruiter</option>
+        </select>
+
+        <label for="username">Username:</label>
+        <input type="text" id="username" name="username" placeholder="Choose a username" required>
+
+        <label for="password">Password:</label>
+        <input type="password" id="password" name="password" placeholder="Enter secure password" required>
+
+        <label for="email">Email Address:</label>
+        <input type="email" id="email" name="email" placeholder="e.g. user@example.com" required>
+
+        <label for="mobile">Mobile Number:</label>
+        <input type="text" id="mobile" name="mobile" placeholder="e.g. 9876543210" required>
+
+        <label for="address">Location / Address:</label>
+        <textarea id="address" name="address" rows="2" placeholder="e.g. Bangalore, Karnataka" required></textarea>
+
+        <button type="submit" style="width: 100%; margin-top: 10px;">SIGN UP</button>
     </form>
 
+    <div style="margin-top: 18px;">
+        <p>Already have an account? <a href="{% url 'open_signin' %}">Sign in here</a></p>
+        <a href="{% url 'index' %}" class="btn-nav">Back to Home</a>
+    </div>
 </body>
 </html>

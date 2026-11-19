@@ -1,11 +1,20 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Success | Jobify</title>
+    <link rel="stylesheet" href="{% static 'delivery/site-theme.css' %}">
 </head>
 <body>
-    <h3>login success!</h3>
+    <div style="max-width: 520px; margin: 60px auto; padding: 30px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border-soft); box-shadow: 0 8px 24px rgba(15,23,42,0.12);">
+        <h3 style="color: #16a34a;">Action Completed Successfully</h3>
+        <p>Your request has been processed in Jobify.</p>
+
+        <div style="margin-top: 24px;">
+            <a href="{% url 'index' %}">GO TO HOME</a>
+        </div>
+    </div>
 </body>
 </html>
