@@ -69,11 +69,6 @@ def login_required_user(view_func):
 
 def index(request):
     """Welcome landing page for Jobify."""
-    user = get_current_user(request)
-    if user:
-        if user.is_admin:
-            return redirect('admin_home')
-        return redirect(f'/job_seeker_home/{user.username}')
     return render(request, 'delivery/index.html')
 
 

@@ -8,33 +8,40 @@
     <link rel="stylesheet" href="{% static 'delivery/site-theme.css' %}">
 </head>
 <body>
-    <h2>Admin Dashboard</h2>
-    <p>Welcome, <strong>{{ username }}</strong>! Manage hiring drives, job notifications, and applicants.</p>
+    <main class="dashboard">
+        <header class="dashboard-header">
+            <div>
+                <p class="eyebrow">Jobify / Administration</p>
+                <h1>Hiring dashboard</h1>
+                <p class="dashboard-welcome">Welcome, <strong>{{ username }}</strong>. Manage hiring drives, job notifications, and applicants.</p>
+            </div>
+            <a href="{% url 'signout' %}" class="btn btn-danger dashboard-logout">Log out</a>
+        </header>
 
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-value">{{ total_jobs|default:"0" }}</div>
-            <div class="stat-label">Total Jobs Posted</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value" style="color: #16a34a;">{{ active_jobs|default:"0" }}</div>
-            <div class="stat-label">Active Job Openings</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value" style="color: #0ea5e9;">{{ total_applications|default:"0" }}</div>
-            <div class="stat-label">Applications Received</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value" style="color: #7c3aed;">{{ total_users|default:"0" }}</div>
-            <div class="stat-label">Registered Job Seekers</div>
-        </div>
-    </div>
+        <section class="stats-grid" aria-label="Hiring overview">
+            <article class="stat-card">
+                <div class="stat-label">Total jobs posted</div>
+                <div class="stat-value">{{ total_jobs|default:"0" }}</div>
+            </article>
+            <article class="stat-card">
+                <div class="stat-label">Active job openings</div>
+                <div class="stat-value">{{ active_jobs|default:"0" }}</div>
+            </article>
+            <article class="stat-card">
+                <div class="stat-label">Applications received</div>
+                <div class="stat-value">{{ total_applications|default:"0" }}</div>
+            </article>
+            <article class="stat-card">
+                <div class="stat-label">Registered job seekers</div>
+                <div class="stat-value">{{ total_users|default:"0" }}</div>
+            </article>
+        </section>
 
-    <div style="margin: 28px auto;">
-        <a href="{% url 'open_add_job' %}">POST NEW JOB NOTIFICATION</a>
-        <a href="{% url 'show_jobs' %}">MANAGE POSTED JOBS</a>
-        <a href="{% url 'application_history' username %}">VIEW CANDIDATE APPLICATIONS</a>
-        <a href="{% url 'signout' %}" style="background: linear-gradient(180deg, #ef4444 0%, #dc2626 100%); border-color: #b91c1c;">LOG OUT</a>
-    </div>
+        <nav class="dashboard-actions" aria-label="Hiring management">
+            <a href="{% url 'open_add_job' %}" class="btn">Post a new job</a>
+            <a href="{% url 'show_jobs' %}" class="btn btn-secondary">Manage posted jobs</a>
+            <a href="{% url 'application_history' username %}" class="btn btn-secondary">View candidate applications</a>
+        </nav>
+    </main>
 </body>
 </html>
