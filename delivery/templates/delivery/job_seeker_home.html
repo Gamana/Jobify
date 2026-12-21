@@ -141,6 +141,45 @@
             {% endfor %}
         </tbody>
     </table>
+
+    <h3>More Opportunities from Arbeitnow ({{ arbeitnow_jobs|length }})</h3>
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Job Title & Company</th>
+                <th>Location</th>
+                <th>Tags</th>
+                <th>Type</th>
+                <th>Posted</th>
+                <th>Apply</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for job in arbeitnow_jobs %}
+                <tr>
+                    <td>
+                        <strong>{{ job.title }}</strong><br>
+                        <span style="color: var(--brand); font-weight: 600;">{{ job.company_name }}</span>
+                    </td>
+                    <td>{{ job.location }}{% if job.remote %}<br><span class="badge badge-active">Remote</span>{% endif %}</td>
+                    <td>{{ job.tags|join:", "|default:"Not specified"|truncatechars:60 }}</td>
+                    <td>{{ job.job_types|join:", "|default:"Not specified" }}</td>
+                    <td>{{ job.created_at|default:"Recently" }}</td>
+                    <td>
+                        <a href="{{ job.url }}" class="btn" target="_blank" rel="noopener noreferrer" style="padding: 6px 12px; font-size: 13px;">
+                            View on Arbeitnow
+                        </a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="6" style="text-align: center; padding: 20px;">
+                        No matching Arbeitnow listings are available right now.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </body>
 </html>
 

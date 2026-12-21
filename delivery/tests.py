@@ -1,12 +1,21 @@
 from django.test import TestCase, Client
 from django.urls import reverse
+from django.core.cache import cache
 from datetime import date, timedelta
+from unittest.mock import Mock, patch
 from delivery.models import Customer, JobNotification, SavedJob, JobApplication, Restaurant, Item
 
 
 class JobifyTests(TestCase):
     def setUp(self):
         self.client = Client()
+        cache.clear()
+        self.arbeitnow_get_patcher = patch('delivery.views.requests.get')
+        self.mock_arbeitnow_get = self.arbeitnow_get_patcher.start()
+        api_response = Mock()
+        api_response.json.return_value = {'data': []}
+        self.mock_arbeitnow_get.return_value = api_response
+        self.addCleanup(self.arbeitnow_get_patcher.stop)
 
         # Create Admin user
         self.admin_user = Customer.objects.create(
@@ -203,6 +212,34 @@ class JobifyTests(TestCase):
         # Filter by Employment Type
         res = self.client.get(reverse('job_seeker_home', args=[self.job_seeker.username]), {'employment_type': 'Full-Time'})
         self.assertContains(res, 'Senior Python Developer')
+
+    def test_arbeitnow_listings_render_and_are_cached(self):
+        self.mock_arbeitnow_get.return_value.json.return_value = {
+            'data': [{
+                'title': 'Remote Python Engineer',
+                'company_name': 'Example GmbH',
+                'url': 'https://example.com/jobs/python-engineer',
+                'location': 'Berlin',
+                'tags': ['Python', 'Django'],
+                'job_types': ['full_time'],
+                'remote': True,
+                'created_at': '2026-12-01',
+            }]
+        }
+        session = self.client.session
+        session['username'] = self.job_seeker.username
+        session['role'] = self.job_seeker.role
+        session['user_id'] = self.job_seeker.id
+        session.save()
+
+        url = reverse('job_seeker_home', args=[self.job_seeker.username])
+        response = self.client.get(url, {'q': 'Python'})
+        self.client.get(url, {'q': 'Python'})
+
+        self.assertContains(response, 'Remote Python Engineer')
+        self.assertContains(response, 'Example GmbH')
+        self.assertContains(response, 'https://example.com/jobs/python-engineer')
+        self.assertEqual(self.mock_arbeitnow_get.call_count, 1)
 
     # 6. Save / Bookmark Jobs and View Saved Jobs
     def test_save_and_view_saved_jobs(self):

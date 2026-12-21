@@ -2,10 +2,37 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.http import HttpResponse, HttpResponseForbidden
 from django.db.models import Q
 from django.conf import settings
+from django.core.cache import cache
 from datetime import datetime, date
 import razorpay
+import requests
 
 from .models import Customer, JobNotification, SavedJob, JobApplication, Restaurant, Item, Cart
+
+
+ARBEITNOW_API_URL = 'https://www.arbeitnow.com/api/job-board-api'
+ARBEITNOW_CACHE_KEY = 'arbeitnow_jobs_page_1'
+
+
+def get_arbeitnow_jobs():
+    """Fetch and cache one page of public job listings."""
+    cached_jobs = cache.get(ARBEITNOW_CACHE_KEY)
+    if cached_jobs is not None:
+        return cached_jobs
+
+    try:
+        response = requests.get(ARBEITNOW_API_URL, params={'page': 1}, timeout=5)
+        response.raise_for_status()
+        jobs = response.json().get('data', [])
+        if not isinstance(jobs, list):
+            jobs = []
+        jobs = [job for job in jobs if isinstance(job, dict)]
+        cache.set(ARBEITNOW_CACHE_KEY, jobs, 900)
+    except (requests.RequestException, ValueError, TypeError, AttributeError):
+        jobs = []
+        cache.set(ARBEITNOW_CACHE_KEY, jobs, 60)
+
+    return jobs
 
 
 # --- Role-Based Authorization Helpers ---
@@ -256,7 +283,6 @@ def add_job(request):
 
 @admin_required
 def show_jobs(request):
-    """View and manage all posted jobs (Admin view)."""
     jobs = JobNotification.objects.all().order_by('-posted_date')
     return render(request, 'delivery/show_jobs.html', {
         'jobList': jobs,
@@ -429,6 +455,36 @@ def job_seeker_home(request, username=None):
 
     jobs = jobs.order_by('-posted_date')
 
+    arbeitnow_jobs = get_arbeitnow_jobs()
+
+    def searchable_text(value):
+        if isinstance(value, (list, tuple)):
+            return ' '.join(str(item) for item in value)
+        return str(value or '')
+
+    filtered_arbeitnow_jobs = []
+    for job in arbeitnow_jobs:
+        searchable_fields = ' '.join((
+            searchable_text(job.get('title')),
+            searchable_text(job.get('company_name')),
+            searchable_text(job.get('tags')),
+        )).casefold()
+        job_location = searchable_text(job.get('location')).casefold()
+        job_tags = searchable_text(job.get('tags')).casefold()
+        job_types = searchable_text(job.get('job_types')).casefold()
+
+        if q and q.casefold() not in searchable_fields:
+            continue
+        if location and location.casefold() not in job_location:
+            continue
+        if skills and skills.casefold() not in job_tags:
+            continue
+        if employment_type and employment_type != 'All':
+            normalized_type = employment_type.replace('-', '_').casefold()
+            if normalized_type not in job_types.replace('-', '_'):
+                continue
+        filtered_arbeitnow_jobs.append(job)
+
     # Saved and Applied job IDs
     saved_job_ids = []
     applied_job_ids = []
@@ -440,6 +496,7 @@ def job_seeker_home(request, username=None):
         'username': current_username,
         'restaurantList': jobs,
         'jobs': jobs,
+        'arbeitnow_jobs': filtered_arbeitnow_jobs,
         'saved_job_ids': saved_job_ids,
         'applied_job_ids': applied_job_ids,
         'q': q,
@@ -689,13 +746,3 @@ def application_history(request, username):
 # Alias orders to application_history
 orders = application_history
 
-
-# --- Backward Compatibility Name Bindings ---
-open_add_restaurant = open_add_job
-add_restaurant = add_job
-open_show_restaurant = show_jobs
-open_update_restaurant = open_update_job
-update_restaurant = update_job
-delete_restaurant = delete_job
-open_update_menu = open_manage_openings
-update_menu = add_job_opening
